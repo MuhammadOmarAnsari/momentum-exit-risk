@@ -1,0 +1,520 @@
+\documentclass[11pt]{article}
+\usepackage{report-style}
+\usepackage{tabularx}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{textcomp}
+\usepackage{float}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{Y}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\rupee}{Rs.\,}
+\hypersetup{
+  pdftitle={When should momentum investors delay a sale? Volatility, drawdowns and selection risk in U.S. equities},
+  pdfauthor={Omar Ansari},
+  pdfsubject={Technical report on conditional momentum exits},
+  pdfkeywords={momentum, downside risk, portfolio turnover, data snooping, U.S. equities}
+}
+
+\begin{document}
+
+\reporttitle
+  {When should momentum investors delay a sale?}
+  {Volatility, drawdowns and selection risk in U.S. equities}
+  {Report 4 \textperiodcentered\ Version 1.0}
+  {December 2026}
+
+\begin{abstract}
+\noindent Can a volatility limit reduce the cost of delaying a momentum exit? Across 27 research iterations, the cleanest comparison changes one decision in a concentrated U.S. equity portfolio. During 2012--2025, a volatility veto reduced maximum drawdown from 24.41\% to 22.39\% and improved mean returns on the worst 5\% of days by 0.14 percentage points. The growth advantage was imprecise. The largest historical drawdown benefit depended on decisions during 2007--2009. A retrospective combination earned more, but annual selection failed to reproduce its advantage. The evidence supports further testing of conditional exits and cautions against inferring persistent outperformance.
+\end{abstract}
+
+{\small\noindent AI disclosure. OpenAI Codex generated substantial portions of the simulation and analysis code, ran numerical checks, produced the figures and drafted and edited much of this manuscript.\par}
+
+\reportkeywords{JEL G11, G12, G17, C58 \textperiodcentered{} Momentum, downside risk, portfolio turnover, data snooping}
+
+\statusbox{\textbf{Status and scope.} This is a technical report, not a peer-reviewed publication. It reports a retrospective historical simulation in U.S. dollars over the dates stated in the text; no live or prospective performance is reported. The 27 research versions form one adaptive research history and are not pooled as independent evidence. The underlying price panel, membership and rate files, simulation outputs, and replication archive are not publicly redistributed. The public repository contains this report, its source, figures, and selected analysis code for method inspection; running that code requires the withheld inputs.}
+
+\section*{The empirical question}
+An investor can avoid a sale when a stock slips just below a momentum cutoff. That decision saves a round trip if the stock recovers. It also leaves the portfolio exposed if a reversal continues. The central experiment asks whether information known before rebalancing helps distinguish these cases.
+
+The study separates three questions. Does a volatility veto improve on the same portfolio without the veto? Does that portfolio bear less risk than a passive index investment? Could an investor have selected the strongest historical rule using earlier observations? The answers differ.
+
+{\small\color{dim} All performance is simulated in U.S. dollars. The historical research window ends 21 December 2026. The principal comparison ends 31 December 2025. No live or prospective performance is reported.\par}
+\section{Research design and contribution}
+Cross-sectional momentum ranks stocks by past performance (Jegadeesh and Titman, 1993). Daniel and Moskowitz (2016) document severe momentum losses around market rebounds. Their evidence concerns portfolios with short positions. A concentrated long-only investor cannot assume the same mechanism. Here, losses can arise from continuing to hold a weak incumbent, from missing its replacement, or from the market exposure of the remaining portfolio.
+
+Imagine two stocks that have just slipped below the cutoff. One has moved about 1\% a day and the other about 5\%. If those patterns persist, waiting a month exposes the same investment to much larger swings in the second stock. A rebound is possible in either case. The question is whether avoiding the larger swings saves enough in losses to offset the rebounds an early sale misses.
+
+\subsection{Three distinct controls on risk}
+A trading buffer separates the admission and exit ranks. Novy-Marx and Velikov (2016) show why a buy--hold spread can improve returns after trading costs. Our treatment operates one decision later. It asks whether to grant a final month to a stock that has failed every normal retention test. The position is still subject to market-wide exposure changes.
+
+A portfolio volatility target changes the capital committed to the entire book. Moreira and Muir (2017) study volatility-managed factor portfolios. Our implementation uses a monthly cap with no leverage. It can miss a recovery because it responds to realized losses with a lag. We evaluate this separately from the stock-level veto.
+
+A market trend cap sends part of the portfolio into Treasury bills. Its main historical benefit comes from extended declines. A rule that improves a single crisis may still raise losses elsewhere. We therefore report daily tail severity, time below peak and crisis-specific results alongside maximum drawdown.
+
+\subsection{What the archive can establish}
+The 27 versions form one adaptive research history. The instruments, accounting and sample changed during development. Pooling their returns would give an artificial impression of independent evidence. Appendix A records the full sequence, including abandoned specifications. Only the last common engine supplies the matched comparisons in Sections 3--10.
+
+The primary contrast is D35 minus R. Both hold the same number of target positions, follow the same calendar and use the same market-risk rule. D35 was chosen after inspecting nearby limits. All uncertainty estimates are conditional on that research history. The stronger claim of persistence requires a fresh sample.
+
+\section{Data, timing and accounting}
+\subsection{Population and observation dates}
+The final archive contains 1,262 security identifiers in a historical S\&P 500 research panel. The panel includes the benchmark and securities with nonoverlapping histories. A name must be a member at the preceding close and have 253 consecutive usable positive closes. Halt or carried-price flags interrupt eligibility. The panel is wider than any single day's investable set.
+
+The data pipeline draws on archived constituent intervals and adjusted prices from the Johnbrick123 S\&P 500 archive. Earlier versions used other sources, including incomplete Yahoo Finance histories. V7 introduced dated membership and V8 reconciled selected exits. The final implementation carries forward the V14 panel and action file. Adjusted closes proxy reinvested returns. Treasury-bill accruals use the archived rate series derived from DTB3 (Board of Governors, n.d.).
+
+\begin{table}[htbp]
+\centering
+\caption{Samples and their permissible uses}
+\small
+\begin{tabularx}{\linewidth}{@{}Y{0.36\linewidth} r Y{0.40\linewidth}@{}}
+\toprule
+\textbf{Window} & \textbf{Sessions} & \textbf{Interpretation} \\
+\midrule
+24 Dec 2001 -- 21 Dec 2026 & 6,288 & Full path, including training \\
+24 Dec 2001 -- 31 Dec 2025 & 6,044 & Sensitivity to final partial year \\
+3 Jan 2012 -- 31 Dec 2025 & 3,520 & Principal retrospective comparison \\
+2 Jan -- 21 Dec 2026 & 244 & Terminal observations, reported separately \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize Annualization uses 252 sessions. The 2026 return is cumulative over the available trading days. The research panel is a historical reconstruction, with no claim of complete contemporaneous coverage.\end{minipage}
+\end{table}
+
+\subsection{What an investor could have known}
+At formation, the model ranks securities using preceding-close data. Two initially equal accounts trade at the penultimate session and the first session of the following month. They drift independently. Closing weights, fractional fills and unlimited capacity are approximations. Exact share counts at the auction are unknown before its cutoff.
+
+A disappearing security can leave a receivable for two sessions. Where consideration is unavailable, the engine can use the last observed mark less friction. Such marks may overstate proceeds. Dated membership reduces one source of survivorship bias. It cannot resolve backfilled adjustments, identifier ambiguity or missing delisting returns. The study has no second complete security-level feed.
+
+\section{The delayed-exit experiment}
+For each eligible stock, compute simple cumulative returns over 163, 168 and 173 trading sessions to the prior close. Rank each return in descending order. The lowest sum of ranks wins. Stable sorting uses the 168-session ordering to resolve equal scores. Each account targets ten positions, giving qualifying incumbents priority and filling vacancies in rank order.
+
+\subsection{Fixed controls}
+\begin{table}[htbp]
+\centering
+\caption{How a holding remains eligible at a monthly formation}
+\small
+\begin{tabularx}{\linewidth}{@{}Y{0.20\linewidth} L@{}}
+\toprule
+\textbf{Model} & \textbf{Normal retention and treatment of a first failure} \\
+\midrule
+TOM2 & Keep the original top ten. Replace a failed name immediately. \\
+R & Keep ranks 1--15, profitable short-term front lots through rank 20, or positions up at least 25\% through rank 30. Allow one failed month. \\
+D35 & Apply R, but deny the extra month if 20-day volatility exceeds 35\%. \\
+D40, D50 & Change only the D35 ceiling to 40\% or 50\%. \\
+MIX & Use R with a 200-session stock trend filter and unequal weight bands. \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize R is V25-R. MIX is V26-MIX. A profitable front lot is the oldest remaining FIFO purchase with a positive unrealized gain. An ineligible name cannot receive an extension. A second consecutive failure triggers replacement. A qualifying month clears the count.\end{minipage}
+\end{table}
+
+\subsection{Stock and portfolio decisions}
+The volatility estimator is the sample standard deviation of daily simple returns through the preceding close multiplied by \ensuremath{\surd}252. The veto changes only the first failed month. It has no direct effect on a qualifying high-volatility winner. Rebalancing may still trim a retained holding.
+
+The original ten picks determine each account's risk signals. Equity exposure falls by 25 percentage points when their average 20-session pairwise correlation exceeds 0.60 and by another 25 points when fewer than 40\% of eligible breadth observations exceed the corresponding 260-session average. Either condition alone implies 75\% exposure. Signal changes may trigger trades between formations.
+
+R and D35 use a 20\% relative band, normally 8--12\% around a 10\% target. Prior weights determine which trades to skip when exposure is unchanged. MIX uses 9--13\%. The account assigns residual capital across other targets and earns the bill rate on cash. Bands conserve trading costs but allow stock weights to drift.
+
+\section{Estimands and implementation costs}
+The benchmark is a single buy-and-hold SPY account. All accounts pay modeled proportional execution costs. The base case charges five basis points on each purchase and sale, including modeled exit costs. Ten and twenty basis points test sensitivity. A uniform rate combines fees and slippage. It does not model spread variation, market impact or auction capacity.
+
+\subsection{After-tax liquidation wealth}
+At each close the engine marks securities and receivables, subtracts estimated sale costs and reserves taxes on realized and unrealized results. FIFO lots older than 365 calendar days receive a 15\% rate. Short gains and interest use 30\%. Annual tax settlements scale wealth proportionally and the implementation carries net losses. SPY defers appreciation under the same simplified rate convention.
+
+The simulation links wealth at the end of 2011 and resets cost basis for the next evaluation period. That reset affects tax timing and the profitability test for retained positions. The full path therefore represents two linked tax histories. Adjusted returns do not separate taxable distributions. Wash sales, state taxes and investor-specific offsets are omitted. The scenarios are hypothetical, with U.S. tax terminology informed by IRS Publication 550.
+
+\subsection{Four measures of investor loss}
+\begin{equation*}\text{Growth} = (W_n / W_0)^{252/n} - 1\end{equation*}
+\begin{equation*}\text{Drawdown at } t = W_t / \max(W_0,\ldots,W_t) - 1\end{equation*}
+The worst drawdown is the minimum of this signed series. A positive difference between two drawdowns favors the first portfolio. The running peak starts at the evaluation boundary. The longest underwater spell counts consecutive trading closes strictly below a high, including unfinished spells.
+
+Daily tail return is the arithmetic mean of the lowest ceiling(0.05 \ensuremath{\times} n) daily net returns. This empirical lower-tail mean is reported with its negative sign. Annualized volatility uses the daily sample standard deviation. Changes in tax reserves can contribute to daily movements. Every measure describes modeled liquidation wealth, not the account's pretax market value.
+
+{\small\color{dim} W denotes aggregate wealth across the two accounts. The prior closing value supplies the baseline for each subperiod. The first full-sample observation uses unit starting wealth. Percentages in tables are rounded after calculation.\par}
+\section{Smaller drawdowns, heavier daily losses}
+D35 improved on R by 0.55 percentage points of annual growth and 2.02 points of drawdown in the principal period. Its longest underwater spell fell by 99 trading sessions. The difference in daily tail return was 0.14 points. All four comparisons favor the volatility veto in the realized sample.
+
+\begin{table}[htbp]
+\centering
+\caption{Risk and growth, January 2012 through December 2025}
+\small
+\begin{tabularx}{\linewidth}{@{}l r r r r r@{}}
+\toprule
+\textbf{Portfolio} & \textbf{CAGR} & \textbf{Worst DD} & \textbf{Volatility} & \textbf{Tail 5\%} & \textbf{Spell} \\
+\midrule
+SPY & 13.77 & \ensuremath{-}31.92 & 15.56 & \ensuremath{-}2.37 & 488 \\
+TOM2 & 15.37 & \ensuremath{-}23.21 & 18.31 & \ensuremath{-}2.78 & 633 \\
+R & 17.80 & \ensuremath{-}24.41 & 19.53 & \ensuremath{-}2.92 & 530 \\
+D35 & 18.35 & \ensuremath{-}22.39 & 18.60 & \ensuremath{-}2.78 & 431 \\
+D40 & 17.36 & \ensuremath{-}23.38 & 18.49 & \ensuremath{-}2.76 & 422 \\
+D50 & 17.17 & \ensuremath{-}23.96 & 18.87 & \ensuremath{-}2.82 & 423 \\
+MIX & 17.89 & \ensuremath{-}22.78 & 18.82 & \ensuremath{-}2.79 & 532 \\
+Pair & 19.17 & \ensuremath{-}23.15 & 18.29 & \ensuremath{-}2.74 & 453 \\
+D35 with cap & 15.82 & \ensuremath{-}23.18 & 18.06 & \ensuremath{-}2.75 & 483 \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize Percent, except spell in trading sessions. Tail 5\% averages the 176 weakest daily returns. Pair is the retrospective two-condition rule in Section 8. The cap limits equity exposure to 50\% below SPY's 200-session average. Source throughout Tables 3--11 is the common V27 engine and calculations from its daily liquidation series.\end{minipage}
+\end{table}
+
+\subsection{The answer changes with the comparator}
+Compared with SPY, D35 lost 9.53 percentage points less from peak to trough, but its annualized volatility was 3.04 points higher. On the worst 5\% of days in each portfolio's own distribution, D35 lost 0.41 points more per day. A smaller cumulative loss and a heavier one-day tail can coexist when losses arrive at different times or recover at different speeds.
+
+As a descriptive check, scaling each daily return series to SPY's realized volatility with a zero-return residual yields 15.41\% growth for D35, 14.30\% for R and 13.77\% for SPY. This uses future sample volatility and imposes no rebalancing costs. It cannot be traded as specified.
+
+\section{Crisis protection and endpoint sensitivity}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/paths.png}
+\caption{Drawdown from the running high of after-tax liquidation wealth. Daily observations, December 2001 through December 2026. The three panels use a common vertical scale. D35-I places the 50\% market trend cap on D35. Drawdowns include the tax convention described in Section 4.}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Growth across endpoints and full-history loss measures}
+\small
+\begin{tabularx}{\linewidth}{@{}l r r r r r@{}}
+\toprule
+\textbf{Portfolio} & \textbf{To 2025} & \textbf{To 2026} & \textbf{2026 only} & \textbf{Worst DD} & \textbf{Spell} \\
+\midrule
+SPY & 8.90 & 8.89 & 8.25 & \ensuremath{-}52.83 & 1,242 \\
+R & 11.93 & 12.70 & 32.37 & \ensuremath{-}52.14 & 1,380 \\
+D35 & 13.00 & 14.65 & 61.89 & \ensuremath{-}45.11 & 611 \\
+Pair & 12.92 & 14.64 & 64.08 & \ensuremath{-}46.40 & 1,245 \\
+D35-I & 12.17 & 13.27 & 44.33 & \ensuremath{-}33.90 & 603 \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize The first two columns give annualized growth from December 2001. The third gives the cumulative return for 244 sessions in 2026. The final two columns use all 6,288 sessions. Returns and drawdowns are percentages.\end{minipage}
+\end{table}
+
+The last partial year raises D35's annual growth by 1.66 points before rounding. Its annualized daily volatility in that interval was 47.17\%, versus 15.64\% for SPY. The last year materially affects the size of the long-run advantage. The ranking of D35 and Pair is close at either endpoint, but Pair's longest underwater spell was more than twice as long.
+
+\section{Which decisions mattered?}
+\subsection{A pathwise decomposition}
+The engine identified 767 first-failure vetoes across 292 identifiers. Starting from R, the audit enables the next veto in chronological order, breaking ties by account and identifier. Each replay carries forward replacement positions, changing weights and taxes. If g(j) is the full-period CAGR with the first j vetoes enabled, the contribution of decision j is g(j) \ensuremath{-} g(j\ensuremath{-}1). The sum telescopes to 1.955 percentage points and the final daily path matches D35 exactly.
+
+\begin{table}[htbp]
+\centering
+\caption{Concentration of the incremental growth estimate}
+\small
+\begin{tabularx}{\linewidth}{@{}Y{0.16\linewidth} L@{}}
+\toprule
+\textbf{Triggering identifier} & \textbf{CAGR contribution, pp} \\
+\midrule
+NVDA & +0.634 \\
+LRCX & +0.460 \\
+AMD & +0.287 \\
+SFA-200602\textsuperscript{1} & +0.269 \\
+THC & +0.267 \\
+Five largest positive contributors & +1.917 \\
+Other identifiers, net & +0.038 \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize 1. Scientific-Atlanta, Inc. traded on the NYSE as SFA. The archive adds the date suffix. See the company's 2 February 2006 release on the Cisco acquisition, filed with the U.S. SEC as Exhibit 99.1 (accession 0001193125-06-018024). A contribution belongs to the veto that changed subsequent allocations. It is sensitive to decision order and includes gains and losses on replacement positions. Totals use unrounded observations.\end{minipage}
+\end{table}
+
+Of the 767 chronological increments, 393 were positive. Removing each veto individually from the complete policy reduced CAGR in 432 cases. The latter effects overlap and cannot be summed. The five largest positive identifiers account for 98\% of the net chronological gain because positive and negative contributions offset elsewhere.
+
+\subsection{Direct exemptions give a different answer}
+When the five names remained investable but exempt from the veto, annual growth fell from 14.65\% to 13.52\%, still above R's 12.70\%. Worst drawdown moved from \ensuremath{-}45.11\% to \ensuremath{-}46.80\%. An NVDA exemption alone left 14.31\% growth. The path changes when multiple decisions are disabled together. The exemption experiment is the appropriate counterfactual for a policy that never applies the restriction to those names.
+
+The five names were selected in hindsight. Their concentration is a vulnerability to investigate. It cannot support a rule for which stocks to exempt in the future.
+
+\section*{7.1. Is the result a single-crisis effect?}
+A large improvement in maximum drawdown can come from a few decisions around one trough. We use two diagnostics. The first deletes calendar blocks from both realized net return series, compounds the remaining observations and recomputes growth and drawdown. The second leaves all returns in place and disables the volatility veto only during the financial crisis.
+
+\begin{table}[htbp]
+\centering
+\caption{Sensitivity to deleting realized returns}
+\small
+\begin{tabularx}{\linewidth}{@{}l r r r r@{}}
+\toprule
+\textbf{Omitted years} & \textbf{R growth} & \textbf{D35 growth} & \textbf{Difference} & \textbf{D35 DD} \\
+\midrule
+None & 12.70 & 14.65 & +1.96 & \ensuremath{-}45.11 \\
+2002 & 14.87 & 16.95 & +2.08 & \ensuremath{-}45.11 \\
+2007--2009 & 15.63 & 17.02 & +1.39 & \ensuremath{-}32.56 \\
+2008 only & 16.15 & 17.54 & +1.39 & \ensuremath{-}32.56 \\
+2011 & 14.24 & 15.71 & +1.47 & \ensuremath{-}45.11 \\
+2015--2016 & 13.17 & 15.49 & +2.32 & \ensuremath{-}45.11 \\
+2018 & 13.60 & 15.75 & +2.15 & \ensuremath{-}45.11 \\
+2020 & 12.67 & 14.63 & +1.96 & \ensuremath{-}45.11 \\
+2022 & 13.11 & 15.06 & +1.95 & \ensuremath{-}45.11 \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize Percent and percentage points. Growth differences use the underlying series. Deletion is conditional on the original portfolios. Holdings and taxes on retained dates still reflect the omitted history. Several windows overlap.\end{minipage}
+\end{table}
+
+\subsection*{Trading through the crisis changes the interpretation}
+Deleting 2007--2009 leaves D35 ahead by 1.39 points per year. The remaining worst drawdowns are \ensuremath{-}32.56\% for D35 and \ensuremath{-}39.35\% for R. This finding concerns a shortened sequence of returns.
+
+Keeping the crisis in the sample but disabling the veto during 2007--2009 leaves annual growth at 13.87\%. The worst drawdown returns to \ensuremath{-}52.13\%, almost identical to R's \ensuremath{-}52.14\%. The growth advantage extends beyond the crisis. The observed reduction in the worst full-history loss depends on applying the rule during that episode.
+
+A risk manager should distinguish the repeatability of ordinary loss reduction from protection during the next extreme event. This history contains one global financial crisis of that particular form.
+
+\section{The volatility rule and its alternatives}
+The principal alternative to an absolute threshold compares a stock's volatility with that of its contemporaneous peers. C grants an extension only at or below the 75th percentile of eligible 20-session volatilities. A10 uses a 35\% ceiling estimated over ten sessions. Pair requires both. A change in this table affects only the extra month, leaving normal retention intact.
+
+\begin{table}[htbp]
+\centering
+\caption{Candidate first-failure rules}
+\small
+\begin{tabularx}{\linewidth}{@{}Y{0.27\linewidth} r r r r@{}}
+\toprule
+\textbf{Extension condition} & \textbf{Growth} & \textbf{DD} & \textbf{Full growth} & \textbf{Full DD} \\
+\midrule
+R, unrestricted & 17.80 & \ensuremath{-}24.41 & 12.70 & \ensuremath{-}52.14 \\
+A10, 35\% over 10 days & 18.59 & \ensuremath{-}22.39 & 14.72 & \ensuremath{-}45.88 \\
+D35, 35\% over 20 days & 18.35 & \ensuremath{-}22.39 & 14.65 & \ensuremath{-}45.11 \\
+A60, 35\% over 60 days & 18.49 & \ensuremath{-}23.31 & 14.45 & \ensuremath{-}44.54 \\
+B, twice SPY volatility & 17.18 & \ensuremath{-}24.21 & 13.28 & \ensuremath{-}43.52 \\
+C, 75th percentile & 18.67 & \ensuremath{-}23.00 & 14.18 & \ensuremath{-}43.50 \\
+D, downside ceiling & 18.36 & \ensuremath{-}23.59 & 14.22 & \ensuremath{-}45.19 \\
+E, true range & 18.07 & \ensuremath{-}24.08 & 14.07 & \ensuremath{-}45.16 \\
+F, volatility expansion & 17.18 & \ensuremath{-}24.78 & 12.64 & \ensuremath{-}50.38 \\
+G, taper the position & 16.76 & \ensuremath{-}23.04 & 13.23 & \ensuremath{-}43.75 \\
+Pair, A10 and C & 19.17 & \ensuremath{-}23.15 & 14.64 & \ensuremath{-}46.40 \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize Percent. The first two data columns cover 2012--2025. Full includes the partial 2026 interval. Other A windows of 15, 30 and 40 sessions produced 18.01\%, 17.76\% and 17.78\% primary growth, respectively.\end{minipage}
+\end{table}
+
+D limits annualized root mean squared negative returns to 25\%, counting positive days as zero. E requires 20-day average true range at most 3\% of the preceding close, reverting to D35 for missing ranges. F caps the 20/60 volatility ratio at 1.25. G reduces the grace allocation linearly from full at 25\% volatility to zero at 45\%.
+
+The top five primary-period growth results in the pair search all involved C. Their shared holdings and common input make those five outcomes highly dependent. None represents a separate replication.
+
+\section{Reducing exposure versus changing exits}
+The stock veto frees a slot for another stock. A portfolio cap can move capital into bills. These mechanisms change different risks. H scales the existing exposure by the lesser of one and 15\% divided by the trailing 63-session volatility of gross sleeve returns. I caps equity at 50\% when SPY is below its 200-session average. Both reset at scheduled formations.
+
+\begin{table}[htbp]
+\centering
+\caption{Exposure limits applied to D35}
+\small
+\begin{tabularx}{\linewidth}{@{}Y{0.28\linewidth} r r r r@{}}
+\toprule
+\textbf{Policy} & \textbf{Growth} & \textbf{DD} & \textbf{Full growth} & \textbf{Full DD} \\
+\midrule
+D35 & 18.35 & \ensuremath{-}22.39 & 14.65 & \ensuremath{-}45.11 \\
+H, volatility target & 13.52 & \ensuremath{-}18.34 & 10.71 & \ensuremath{-}34.55 \\
+I, market trend cap & 15.82 & \ensuremath{-}23.18 & 13.27 & \ensuremath{-}33.90 \\
+H and I & 12.96 & \ensuremath{-}16.70 & 10.56 & \ensuremath{-}32.79 \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize Percent. D35-I improved the worst full-history drawdown by 11.21 points, yet worsened primary drawdown by 0.79 points. Its protection is period dependent. The combined limits earned less than SPY in 2012--2025.\end{minipage}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Friction and tax sensitivity of primary annual growth}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}Y{0.14\linewidth} r r r r r r@{}}
+\toprule
+\textbf{Model} & \textbf{5 bp} & \textbf{10 bp} & \textbf{20 bp} & \textbf{0 / 0} & \textbf{20 / 15} & \textbf{40 / 20} \\
+\midrule
+SPY & 13.77 & 13.77 & 13.76 & 14.90 & 13.77 & 13.37 \\
+R & 17.80 & 17.52 & 17.01 & 22.72 & 19.09 & 16.14 \\
+D35 & 18.35 & 18.05 & 17.45 & 23.44 & 19.74 & 16.64 \\
+Pair & 19.17 & 18.94 & 18.29 & 24.68 & 20.72 & 17.31 \\
+D35-I & 15.82 & 15.55 & 15.02 & 20.18 & 17.01 & 14.35 \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize Growth in percent. First three columns vary one-way costs with short/long rates of 30\%/15\%. Last three vary short/long tax rates in percent with costs of 5 bp. The 0/0 case still marks hypothetical liquidation costs.\end{minipage}
+\end{table}
+
+The modeled tax difference for D35 is about five percentage points per year, compared with 0.90 points for the 15 bp increase in trading friction. A single tax assumption cannot support a recommendation across accounts. Exact distributions and lot-level tax records would be needed to estimate realized tax liabilities.
+
+\section{What could an annual selector recover?}
+The historical winner is easy to identify after seeing the whole sample. The first annual experiment used 17 underlying policies, each alone or with H, I or both, for 68 choices. The second experiment followed the discovery of Pair. It compared six controls and the 51 distinct pairs formed from six A windows and six other tests. Pairs of two A windows were excluded. Both searches are retrospective.
+
+\subsection{Selection with time-ordered validation}
+Each January from 2012, three preceding nonoverlapping two-year validation intervals compare four-year, six-year and expanding training histories starting no earlier than 2002. Each candidate is scored by growth spread g and signed drawdown spread d versus SPY, both in percentage points.
+
+\begin{equation*}\text{Score} = g + 0.25d + \min(g,0) + 0.50\min(d,0)\end{equation*}
+The window with the best mean validation score determines a refit through the prior year. Trading starts at the next formation. Candidate histories are stand-alone books. Deployed accounts retain their tax lots. The dual selector starts two equally capitalized portfolios and assigns the first and second choices, allowing capital to drift. Pre-2012 results use TOM2. Selection repeats for each cost and tax setting.
+
+\begin{table}[htbp]
+\centering
+\caption{Fixed decisions and annual selection}
+\small
+\begin{tabularx}{\linewidth}{@{}Y{0.33\linewidth} r r r r@{}}
+\toprule
+\textbf{Policy} & \textbf{Growth} & \textbf{DD} & \textbf{Growth at 20 bp} & \textbf{Full growth} \\
+\midrule
+D35 & 18.35 & \ensuremath{-}22.39 & 17.45 & 14.65 \\
+Pair, retrospective & 19.17 & \ensuremath{-}23.15 & 18.29 & 14.64 \\
+68 choices, single & 15.48 & \ensuremath{-}24.34 & 14.96 & 12.92 \\
+68 choices, dual & 15.99 & \ensuremath{-}24.45 & 14.90 & 13.27 \\
+57 choices, single & 16.62 & \ensuremath{-}22.86 & 15.87 & 13.64 \\
+57 choices, dual & 17.19 & \ensuremath{-}22.90 & 15.91 & 14.03 \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize Percent. First three columns cover 2012--2025. The retrospective growth leader was the first choice in only one of the 14 principal evaluation years. See the archived pairs-selection.csv, 5 bp rows.\end{minipage}
+\end{table}
+
+The 2.55-point difference between Pair and the single pair selector measures the gap between two feasible historical calculations. It is not an unbiased estimate of future selection cost. The menu itself was designed after inspecting this history.
+
+\section{Sampling uncertainty and model search}
+Use common circular blocks of consecutive daily returns, sampled with replacement and truncated to 3,520 sessions. The primary analysis draws 5,000 paths of 63-session blocks. Pairing preserves contemporaneous comovement. The block design follows the dependent-data rationale of Politis and Romano (1994), using fixed lengths here and random lengths in the archived stationary bootstrap.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/forest.png}
+\caption{Historical differences and 95\% paired bootstrap ranges. Points mark sample differences. Lines span the 2.5th and 97.5th percentiles of paired paths. Positive values favor the first model. The ranges condition on realized portfolios, including taxes. Drawdown depends on the ordering of losses. Its percentile range is a sensitivity diagnostic without a coverage guarantee.}
+\end{figure}
+
+The D35 growth advantage over R spans \ensuremath{-}1.89 to +3.00 points in this exercise. The daily tail-return difference is more consistent at +0.14 points, with a paired range of +0.05 to +0.23. Against SPY, D35's tail difference is \ensuremath{-}0.41 points, with a range of \ensuremath{-}0.81 to +0.03. These are exploratory, unadjusted contrasts.
+
+\subsection{A family-wide test}
+Following White (2000), define each statistic as annualized mean daily log growth minus the benchmark's. For each resample, subtract each model's own observed differential before taking the maximum. The one-sided p-value is the fraction of centered maxima at least as large as the observed maximum, with a plus-one correction. The search includes all 129 other series, including redundant choices and hindsight diagnostics, with the zero benchmark difference retained.
+
+Pair leads SPY by 4.63 annual log points. For block lengths 21, 63 and 126, p equals 0.164, 0.132 and 0.096. Against D35 the 63-day p-value is 0.928. The unstudentized test can be conservative with weak competitors. It cannot account for missing trials from older versions (Harvey, Liu and Zhu, 2016).
+
+\section{When the sequence of returns changes}
+The return bootstrap samples the outcomes of trades that already occurred. A stock simulation changes the opportunities themselves. It can change the volatility ranking, the elected policy, whether a name is sold and when a gain is realized. These experiments should yield different results when profits require persistent price trends.
+
+\begin{table}[htbp]
+\centering
+\caption{Higher growth and shallower drawdown than SPY}
+\small
+\begin{tabularx}{\linewidth}{@{}Y{0.33\linewidth} r r r r r@{}}
+\toprule
+\textbf{Policy} & \textbf{504 days} & \textbf{Month} & \textbf{Quarter} & \textbf{Trend} & \textbf{Year} \\
+\midrule
+R & 65.1 & 68 & 54 & 35 & 15 \\
+D35 & 78.1 & 73 & 50 & 22 & 24 \\
+Pair & 79.9 & 75 & 38 & 19 & 23 \\
+68 choices, single & 52.2 & 64 & 12 & 7 & 9 \\
+68 choices, dual & 56.9 & 62 & 7 & 5 & 7 \\
+57 choices, single & 69.3 & 71 & 42 & 27 & 20 \\
+57 choices, dual & 72.7 & 77 & 45 & 23 & 20 \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize Joint wins in percent, 2012--2025, 5 bp. The 504-day column uses 3,000 paired circular draws of realized daily portfolio ratios. Each other column uses 100 matched, stock-level rotations. Counts are conditional stress frequencies. They do not estimate the chance of future outperformance.\end{minipage}
+\end{table}
+
+\subsection{Construction and interpretation}
+The stock engine rotates returns by a common offset within each month, quarter, historical SPY trend run or year. Trend runs use the preceding SPY close relative to its 200-session mean, split at year boundaries. Complete stock-years retain endpoints at the rotation scale. Incomplete and halted histories stay in place. Membership, rates and action dates stay historical. The engine rebuilds rankings, lots and annual selections at 5 and 20 bp.
+
+This hybrid design can break economic links between prices and actions. It preserves more of the short-horizon signal in some columns than others. With 100 paths a share near 50\% has roughly five points of Monte Carlo standard error even before accounting for uncertainty about the design.
+
+Pair beat D35 on both outcomes in 49, 14, 25 and 28 of the 100 stock paths, respectively. The primary historical winner failed a majority comparison in every design. The same history that produces an attractive two-year return bootstrap offers little evidence for replacing D35.
+
+\section{Interpretation and limits}
+\subsection{What the evidence supports}
+Conditional retention improved the realized loss profile of a particular long-only momentum portfolio. D35 lowered daily tail severity relative to R, shortened the longest principal-period underwater spell and reduced the financial-crisis trough. Against SPY, D35 experienced a shallower drawdown alongside greater daily volatility. A mandate expressed only as a maximum drawdown would miss that distinction.
+
+The portfolio trend cap produced a larger reduction in the worst full-history loss. Its cost in annual growth was measurable in the principal period. The choice between a stock veto and an allocation limit depends on the loss an investor is trying to constrain. The evidence does not identify a universally optimal exposure.
+
+\subsection{Threats to inference}
+First, these are overlapping searches on one U.S. equity path. Nested selection prevents certain forms of look-ahead within a fixed menu. It does not erase the history that created the menu. Nor can one infer risk-adjusted alpha from a growth spread. Market beta, industry bets, factor exposures and concentration differ. The rescaled comparison controls only total volatility.
+
+Second, the records do not establish complete point-in-time availability of every constituent, price adjustment or terminal distribution. Surviving histories are easier to validate. The final partial year is unusually influential. A second independent data reconstruction should precede an investable interpretation.
+
+Third, the model assumes fractional transactions, reliable access to the close and proportional costs. A ten-stock account can be sensitive to gaps, halts and concentrated orders. The archive does not contain auction queues, a capacity study or investor tax records. To quantify implementation shortfall, a prospective test should preserve timestamped targets, attempted quantities, cancellations, fills and tax lots.
+
+\subsection{Conclusion}
+Restricting the last month of a failing position improved measured losses relative to the original retention policy. The stronger claim that the best volatility combination reliably beats its predecessor fails the stock-path comparison and the family-wide test. A credible next test freezes D35, R, SPY and one prespecified challenger before observing further data. The archived paper ledger contains no qualifying forward fills.
+
+\section*{Appendix A. Research history, V1--V14}
+The entries below report results within each version. Dates, investable universes, execution prices, cash treatment and taxes change. The figures cannot be chained. The internal audit index identifies the underlying archive file for every entry.
+
+\begin{table}[H]
+\centering
+\caption*{\textbf{Table A1.} From pullbacks to market breadth}
+\small
+\begin{tabularx}{\linewidth}{@{}Y{0.09\linewidth} L@{}}
+\toprule
+\textbf{Stage} & \textbf{Question and finding} \\
+\midrule
+V1 & Relative-strength pullbacks. The archived decade path ended at \$104,702 on \$100,000 versus \$378,305 for SPY. Low participation constrained growth. \\
+V2 & Entry and exit variants. At 5 bp the SMA200 specification earned 0.65\% annually. The combined bill allocation earned 6.51\% versus 14.28\% for SPY. \\
+V3 & Individual stocks and prediction. Ridge earned 0.68\% versus 5.78\% for its exposure-matched control. The rules model also lagged its matched control. \\
+V4 & Four competing strategies. Model A earned 14.89\% versus 14.28\% for SPY. Its worst drawdown was deeper at \ensuremath{-}35.22\% versus \ensuremath{-}33.72\%. \\
+V5 & Broader membership. The simple 189-session model with a 25\% cash allocation earned 17.28\%. The unbuffered base lost 48.01\% at its trough. \\
+V6 & Longer history. For ten holdings, combining defenses reduced drawdown magnitude from 51.45\% to 44.77\% but cut growth from 13.37\% to 11.20\%. \\
+V7 & Dated membership replaced static survival screens. The open and close cases differed in both liquidity screening and execution. Their spread cannot identify timing alone. \\
+V8 & Action reconciliation. V8 earned 10.78\% versus 10.77\% for its V7 comparator in the same file. Uncertain final proceeds remained material to validation. \\
+V9 & Universe stress. The edge clustered around 163--173 sessions. Neither portfolio consistently improved growth and drawdown across universes. \\
+V10 & Combining defenses reduced the largest loss to 25.31\% but lagged SPY. Bill income affected the comparison. \\
+V11 & A trend filter reduced the worst historical loss. Annual selection of two rules lagged SPY from 2012. \\
+V12 & Breadth below 40\% above a 200-day mean triggered half exposure. Full growth was 13.26\%, with a 31.10\% loss. It lagged SPY in 2012--2025. \\
+V13 & A 250-session breadth rule earned 13.70\% with a 26.96\% loss. Lowering the threshold to 35\% raised both growth and drawdown magnitude. \\
+V14 & H260 slightly reduced drawdown relative to H250. Earlier nested selection lagged SPY through 2025. Stock-level stress exposed sequence dependence. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{Appendix A. Research history, V15--V27}
+\begin{table}[H]
+\centering
+\caption*{\textbf{Table A2.} From reserves to conditional stock exits}
+\small
+\begin{tabularx}{\linewidth}{@{}Y{0.09\linewidth} L@{}}
+\toprule
+\textbf{Stage} & \textbf{Question and finding} \\
+\midrule
+V15 & Momentum persistence. Each fixed reranking rule lagged H260 in growth. The nested choice changed the benchmark in three of 15 evaluation years. \\
+V16 & Defensive assets. The IEF and GLD reserve mix earned 15.80\% versus 13.78\% for H260 before tax over the archived full period. \\
+V17 & Reserve execution. Delaying purchases modestly raised growth to 15.84\% and reduced the largest loss from 25.56\% to 24.75\%. \\
+V18 & Stock risk controls. R\_Risk reduced the full loss from 24.75\% to 21.98\% but reduced growth to 14.81\%. Static sector classifications were incomplete. \\
+V19 & Selection penalties and exposure. The low-volatility stock variant lost 17.09\% at worst, with only 6.44\% growth. Lower risk could reflect forfeited upside. \\
+V20 & Soft exposure. Soft100 earned 17.82\% versus 17.09\% for E100 before tax, with losses of 47.79\% versus 56.60\%. Subsequent validation retained the softer rule. \\
+V21 & Formation timing. Soft100 Day 0 earned 15.07\% net in 2012--2025 versus 12.64\% for Day 1. This sensitivity motivated testing adjacent closes. \\
+V22 & Turn of month. The two-sleeve TOM2 earned 15.37\% net with a 23.21\% loss. Staggering dates spread execution but retained correlated holdings. \\
+V23 & Concentration. Replacing the largest winner reduced TOM2 growth to 12.70\%, below SPY. Earnings and sector tests lacked fully dated coverage. \\
+V24 & Rank and tax buffers. AB earned 16.60\% and ABD 16.83\% versus 15.37\% for TOM2, with deeper losses. The full history favored TOM2 over ABD. \\
+V25 & Execution sensitivity. The leading original combination fell from 18.13\% to 17.80\% when band decisions moved to the prior close. The simpler R was retained. \\
+V26 & Conditional grace. D35 emerged after inspecting D40. Its primary growth of 18.35\% and drawdown of \ensuremath{-}22.39\% warranted attribution rather than promotion. \\
+V27 & Attribution, crisis deletion and a second pair search. Pair earned 19.17\% retrospectively. Annual selection among controls and pairs earned 16.62\%. \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize The same letters can denote different tests in different versions. Within the main text R always means V25-R. Pair means the V27 combination of A10 and C. ``Full'' in these two appendix tables refers to that version's archived sample.\end{minipage}
+\end{table}
+
+\section*{Appendix B. Replication and audit record}
+\subsection*{What was recomputed}
+The historical engines for the main and pair menus were compiled separately with GCC 16.1 and OpenMP and run in a clean temporary directory. For each engine, daily curves, scenario results and annual selections matched the archived files byte for byte. This check covered the historical runs. The stock rotations, bootstrap tables, attribution and exemption replays use archived simulation outputs.
+
+The paper's independent calculation layer joins the two wealth panels on trading dates, merges matching controls and retains separate identifiers for the two optimizers. For each of 130 distinct labels, growth and drawdown were recalculated in both the full and principal periods. All 520 entries matched the engine output within 0.00001 percentage points. Reusing the same underlying price data tests arithmetic and implementation continuity, not source accuracy.
+
+\subsection*{How to read the audit record}
+The internal evidence index maps Appendix A to the source files by version and includes fingerprints. Reconstructing from public data requires a matching vintage of the upstream files. A rolling release can change after corrections to individual histories. Researchers should compare file hashes before treating two runs as identical.
+
+The conditional inference uses common block starts for every portfolio. For each block length L, draw ceiling(3,520 / L) independent uniform starting indices with replacement. Wrap each block at the sample boundary, concatenate and truncate. For drawdown, reconstruct the path from unit wealth with its own running peak. For the maximum test, center each annual log-growth spread at its own observed value. No adjustment uses the dispersion across the 27 research versions or assumes that their trials were independent.
+
+\subsection*{Prospective falsification}
+Before the first new formation, record the eligible identifiers, publication times of prices and membership, rankings, vetoes, submission times, orders and actual fills for R, D35, Pair and SPY. Preserve failures to trade. Specify the tax regime and assessment horizon before comparing accounts. A reversal in tail-loss ordering or a benefit that disappears after actual costs would weaken the central interpretation. No such observation is included here.
+
+\section*{References}
+\begin{list}{}{\setlength{\leftmargin}{1.5em}\setlength{\itemindent}{-1.5em}\setlength{\itemsep}{0.35em}\setlength{\parsep}{0pt}}
+\item Daniel, K., and T. J. Moskowitz. 2016. Momentum crashes. Journal of Financial Economics 122(2), 221--247. \url{https://doi.org/10.1016/j.jfineco.2015.12.002}
+\item Harvey, C. R., Y. Liu, and H. Zhu. 2016. \ldots{} and the cross-section of expected returns. Review of Financial Studies 29(1), 5--68. \url{https://doi.org/10.1093/rfs/hhv059}
+\item Jegadeesh, N., and S. Titman. 1993. Returns to buying winners and selling losers: Implications for stock market efficiency. Journal of Finance 48(1), 65--91. \url{https://doi.org/10.1111/j.1540-6261.1993.tb04702.x}
+\item Moreira, A., and T. Muir. 2017. Volatility-managed portfolios. Journal of Finance 72(4), 1611--1644. \url{https://doi.org/10.1111/jofi.12513}
+\item Novy-Marx, R., and M. Velikov. 2016. A taxonomy of anomalies and their trading costs. Review of Financial Studies 29(1), 104--147. \url{https://doi.org/10.1093/rfs/hhv063}
+\item Politis, D. N., and J. P. Romano. 1994. The stationary bootstrap. Journal of the American Statistical Association 89(428), 1303--1313. \url{https://doi.org/10.1080/01621459.1994.10476870}
+\item White, H. 2000. A reality check for data snooping. Econometrica 68(5), 1097--1126. \url{https://doi.org/10.1111/1468-0262.00152}
+\end{list}
+\section*{Data and implementation references}
+\begin{list}{}{\setlength{\leftmargin}{1.5em}\setlength{\itemindent}{-1.5em}\setlength{\itemsep}{0.35em}\setlength{\parsep}{0pt}}
+\item Board of Governors of the Federal Reserve System. 3-Month Treasury Bill Secondary Market Rate, Discount Basis [DTB3]. FRED, Federal Reserve Bank of St. Louis. \url{https://fred.stlouisfed.org/series/DTB3}
+\item Internal Revenue Service. Publication 550, Investment Income and Expenses, 2025 edition. \url{https://irs.gov/publications/p550}
+\item Johnbrick123. S\&P 500 historical data, rolling release. Archived price and membership files, publisher report dated 22 December 2026. \url{https://github.com/Johnbrick123/sp500-data/releases/tag/data}
+\end{list}
+
+\section*{Research transparency}
+\noindent OpenAI Codex assisted with the 27-version archive review, generated and executed backtest and inference code, produced the figures and drafted and revised substantial portions of the text. The replication supplement documents the numerical checks. Those checks use the same archived inputs. Independent validation against a second complete market database and peer review remain outstanding.
+
+\noindent The replication supplement mentioned above, the underlying price histories, and derived return data are not included in the public repository.
+
+\reportcitation{When should momentum investors delay a sale? Volatility, drawdowns and selection risk in U.S. equities}{4}{https://github.com/MuhammadOmarAnsari/momentum-exit-risk}
+
+\end{document}

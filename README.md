@@ -46,10 +46,11 @@ run without them. The data-packaging and paper-build scripts are also omitted.
 ## AI assistance
 
 OpenAI Codex generated substantial portions of the simulation and analysis
-code, ran numerical checks, produced the figures and drafted and edited much of
-this manuscript. The 27-version research history and its numerical claims are
-reported in the paper as conditional evidence; independent validation against a
-second complete market database and peer review remain outstanding.
+code, ran the simulations, produced the figures, and edited the manuscript. The
+author designed the study, wrote the manuscript, and carried out the numerical
+checks. The 27-version research history and its numerical claims are reported
+in the paper as conditional evidence; independent validation against a second
+complete market database and peer review remain outstanding.
 
 ## Links
 
